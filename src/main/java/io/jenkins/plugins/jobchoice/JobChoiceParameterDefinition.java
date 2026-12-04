@@ -9,7 +9,9 @@ import net.sf.json.JSONObject;
 import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
+import org.kohsuke.stapler.Stapler;
 import org.kohsuke.stapler.StaplerRequest;
+import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.export.Exported;
 import org.springframework.security.access.AccessDeniedException;
 
@@ -57,6 +59,19 @@ public class JobChoiceParameterDefinition extends SimpleParameterDefinition {
     private String defaultValue;
 
     public String getDefaultValue() {
+        return this.defaultValue;
+    }
+
+    /**
+     * The choice the build form preselects: the query parameter named like this parameter when it
+     * names an existing job, otherwise the default value.
+     */
+    public String getSelectedChoice() {
+        StaplerRequest2 request = Stapler.getCurrentRequest2();
+        String requested = request == null ? null : request.getParameter(getName());
+        if (requested != null && getChoices().contains(requested)) {
+            return requested;
+        }
         return this.defaultValue;
     }
 
