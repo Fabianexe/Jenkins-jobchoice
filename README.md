@@ -1,28 +1,47 @@
-# jobselector
+# Job Choice Parameter
 
 ## Introduction
 
-TODO Describe what your plugin does here
+Adds a `jobChoice` build parameter: a dropdown that lists the jobs inside a folder, multibranch project or matrix project.
+Use it to let a user pick, for example, the branch job whose artifacts a build should copy with the [Copy Artifact](https://plugins.jenkins.io/copyartifact/) plugin.
+
+- The dropdown shows each job's short name. The parameter value is the job's full name, such as `my-folder/my-project/main`.
+- Nested items are included.
+- Jobs are ordered by the time of their last build, oldest first. Jobs that were never built come first.
+- The list is refreshed at most once per minute.
 
 ## Getting started
 
-TODO Tell users how to configure your plugin here, include screenshots, pipeline examples and 
-configuration-as-code examples.
+### Job configuration
 
-## Issues
+In the job configuration, select **This project is parameterized**, add a **Job choice** parameter and fill in:
 
-TODO Decide where you're going to host your issues, the default is Jenkins JIRA, but you can also enable GitHub issues,
-If you use GitHub issues there's no need for this section; else add the following line:
+- the parameter name,
+- the full path of the folder, multibranch project or matrix project, for example `/my-folder/my-project`,
+- under **Advanced**, optionally the short name of the job selected by default and a description.
 
-Report issues and enhancements in the [Jenkins issue tracker](https://issues.jenkins.io/).
+### Pipeline
+
+```groovy
+pipeline {
+    agent any
+    parameters {
+        jobChoice(name: 'BUILD_JOB', path: '/my-folder/my-project', defaultValue: 'main', description: 'Job to copy artifacts from')
+    }
+    stages {
+        stage('Copy') {
+            steps {
+                copyArtifacts(projectName: params.BUILD_JOB, selector: lastSuccessful())
+            }
+        }
+    }
+}
+```
 
 ## Contributing
 
-TODO review the default [CONTRIBUTING](https://github.com/jenkinsci/.github/blob/master/CONTRIBUTING.md) file and make sure it is appropriate for your plugin, if not then add your own one adapted from the base file
-
-Refer to our [contribution guidelines](https://github.com/jenkinsci/.github/blob/master/CONTRIBUTING.md)
+Refer to our [contribution guidelines](https://github.com/jenkinsci/.github/blob/master/CONTRIBUTING.md).
 
 ## LICENSE
 
-Licensed under MIT, see [LICENSE](LICENSE.md)
-
+Licensed under MIT, see [LICENSE](LICENSE.md).

@@ -10,7 +10,6 @@ import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.Stapler;
-import org.kohsuke.stapler.StaplerRequest;
 import org.kohsuke.stapler.StaplerRequest2;
 import org.kohsuke.stapler.export.Exported;
 import org.springframework.security.access.AccessDeniedException;
@@ -41,7 +40,7 @@ public class JobChoiceParameterDefinition extends SimpleParameterDefinition {
     }
 
     @Override
-    public ParameterValue createValue(@NonNull StaplerRequest req, JSONObject jo) {
+    public ParameterValue createValue(@NonNull StaplerRequest2 req, JSONObject jo) {
         final StringParameterValue value = req.bindJSON(StringParameterValue.class, jo);
 
         return createParameterValue(value.getValue());
